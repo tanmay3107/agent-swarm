@@ -3,7 +3,6 @@ from crewai import Agent, Task, Crew, LLM
 print("🏢 Starting the Virtual Software Agency...")
 
 # 1. Connect to your Local Brain (LM Studio)
-# The 'openai/' prefix tells CrewAI to use the standard API format for LM Studio
 my_llm = LLM(
     model="openai/local-model", 
     base_url="http://localhost:1234/v1",
@@ -38,9 +37,10 @@ task_1 = Task(
 )
 
 task_2 = Task(
-    description='Take the code written by the Senior Python Developer. Review it, add professional docstrings, and write one test case at the bottom to prove it works.',
-    expected_output='The final, reviewed Python code with docstrings and a test case.',
-    agent=qa_engineer
+    description='Take the code written by the Senior Python Developer. Review it, add professional docstrings, and write a simple print statement at the bottom testing the function with n=10.',
+    expected_output='The final, reviewed Python code with docstrings and a test print statement.',
+    agent=qa_engineer,
+    output_file='fibonacci.py' # <--- THE MAGIC LINE!
 )
 
 # 4. Form the Crew and Start Work
@@ -50,10 +50,9 @@ crew = Crew(
     verbose=True
 )
 
-print("\n🚀 Kicking off the workflow. Watch them talk to each other!\n")
+print("\n🚀 Kicking off the workflow. The final code will be saved to your folder!\n")
 result = crew.kickoff()
 
 print("\n================================================")
-print("🏆 FINAL DELIVERABLE FROM THE AGENCY:")
+print("✅ WORK COMPLETE! Check your folder for 'fibonacci.py'")
 print("================================================")
-print(result.raw)
