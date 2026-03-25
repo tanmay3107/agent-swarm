@@ -1,14 +1,13 @@
-from crewai import Agent, Task, Crew
-from langchain_openai import ChatOpenAI
+from crewai import Agent, Task, Crew, LLM
 
 print("🏢 Starting the Virtual Software Agency...")
 
 # 1. Connect to your Local Brain (LM Studio)
-# MAKE SURE LM STUDIO IS RUNNING THE LOCAL SERVER ON PORT 1234!
-llm = ChatOpenAI(
+# The 'openai/' prefix tells CrewAI to use the standard API format for LM Studio
+my_llm = LLM(
+    model="openai/local-model", 
     base_url="http://localhost:1234/v1",
     api_key="lm-studio",
-    model="local-model", # LM Studio ignores this, but CrewAI requires it to be filled
     temperature=0.7
 )
 
@@ -19,7 +18,7 @@ developer = Agent(
     backstory='You are an elite software engineer. You solve problems with elegant Python code. You do not write explanations, only code.',
     verbose=True,
     allow_delegation=False,
-    llm=llm
+    llm=my_llm
 )
 
 qa_engineer = Agent(
@@ -28,7 +27,7 @@ qa_engineer = Agent(
     backstory='You have a sharp eye for bugs. You take code written by developers, fix any mistakes, and ensure it is ready for production.',
     verbose=True,
     allow_delegation=False,
-    llm=llm
+    llm=my_llm
 )
 
 # 3. Give them Tasks
@@ -57,4 +56,4 @@ result = crew.kickoff()
 print("\n================================================")
 print("🏆 FINAL DELIVERABLE FROM THE AGENCY:")
 print("================================================")
-print(result)
+print(result.raw)
