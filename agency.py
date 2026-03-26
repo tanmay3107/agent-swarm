@@ -1,6 +1,12 @@
 from crewai import Agent, Task, Crew, LLM
 
-print("🏢 Starting the Virtual Software Agency...")
+print("🏢 Welcome to the Virtual Software Agency!")
+
+# --- THE UPGRADE: Ask the user for the prompt ---
+print("-" * 50)
+user_request = input("👨‍💻 Client (You): What Python script would you like us to build today?\n> ")
+print("-" * 50)
+print(f"📥 Received request: '{user_request}'. Alerting the team...")
 
 # 1. Connect to your Local Brain (LM Studio)
 my_llm = LLM(
@@ -29,18 +35,18 @@ qa_engineer = Agent(
     llm=my_llm
 )
 
-# 3. Give them Tasks
+# 3. Give them Dynamic Tasks
 task_1 = Task(
-    description='Write a Python function named `calculate_fibonacci` that takes an integer `n` and returns the nth Fibonacci number. Keep it highly optimized.',
-    expected_output='A raw Python script containing only the optimized function.',
+    description=f'Write a Python script for the following request: "{user_request}". Keep it highly optimized.',
+    expected_output='A raw Python script containing only the optimized code.',
     agent=developer
 )
 
 task_2 = Task(
-    description='Take the code written by the Senior Python Developer. Review it, add professional docstrings, and write a simple print statement at the bottom testing the function with n=10.',
-    expected_output='The final, reviewed Python code with docstrings and a test print statement.',
+    description='Take the code written by the Senior Python Developer. Review it, add professional docstrings, and write a simple test case at the bottom to prove it works.',
+    expected_output='The final, reviewed Python code with docstrings and a test case.',
     agent=qa_engineer,
-    output_file='fibonacci.py' # <--- THE MAGIC LINE!
+    output_file='agency_output.py' # Saves to a generic file name now!
 )
 
 # 4. Form the Crew and Start Work
@@ -50,9 +56,9 @@ crew = Crew(
     verbose=True
 )
 
-print("\n🚀 Kicking off the workflow. The final code will be saved to your folder!\n")
+print("\n🚀 Kicking off the workflow. The agents are now working on your request!\n")
 result = crew.kickoff()
 
 print("\n================================================")
-print("✅ WORK COMPLETE! Check your folder for 'fibonacci.py'")
+print("✅ WORK COMPLETE! Check your folder for 'agency_output.py'")
 print("================================================")
