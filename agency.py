@@ -2,25 +2,28 @@ from crewai import Agent, Task, Crew, LLM
 
 print("🏢 Welcome to the Virtual Software Agency!")
 
-# --- THE UPGRADE: Ask the user for the prompt ---
 print("-" * 50)
 user_request = input("👨‍💻 Client (You): What Python script would you like us to build today?\n> ")
 print("-" * 50)
 print(f"📥 Received request: '{user_request}'. Alerting the team...")
 
-# 1. Connect to your Local Brain (LM Studio)
+# 1. Connect to your Local Brain
 my_llm = LLM(
     model="openai/local-model", 
     base_url="http://localhost:1234/v1",
     api_key="lm-studio",
-    temperature=0.7
+    temperature=0.4 # Lowered temperature so it is less "creative" and more logical
 )
 
-# 2. Hire the Agents
+# 2. Hire the Agents (WITH STRICT GUARDRAILS)
 developer = Agent(
     role='Senior Python Developer',
-    goal='Write clean, efficient, and well-documented Python code.',
-    backstory='You are an elite software engineer. You solve problems with elegant Python code. You do not write explanations, only code.',
+    goal='Write clean, self-contained Python code that executes perfectly on the first try.',
+    backstory='''You are an elite software engineer. 
+    CRITICAL RULES:
+    1. You NEVER use external assets (no .png, .jpg, .mp3, or external fonts).
+    2. If building a UI or game, you ONLY use built-in drawing functions (e.g., pygame.draw.rect, standard tkinter shapes).
+    3. Your code must be a single, self-contained script that runs without throwing FileNotFoundError.''',
     verbose=True,
     allow_delegation=False,
     llm=my_llm
@@ -28,8 +31,8 @@ developer = Agent(
 
 qa_engineer = Agent(
     role='Lead QA Engineer',
-    goal='Review Python code for bugs, logic errors, and add professional comments.',
-    backstory='You have a sharp eye for bugs. You take code written by developers, fix any mistakes, and ensure it is ready for production.',
+    goal='Ensure the code matches the user request and format it perfectly.',
+    backstory='You review code. You ensure no external files are referenced. You add docstrings and output the final raw Python code.',
     verbose=True,
     allow_delegation=False,
     llm=my_llm
@@ -37,16 +40,17 @@ qa_engineer = Agent(
 
 # 3. Give them Dynamic Tasks
 task_1 = Task(
-    description=f'Write a Python script for the following request: "{user_request}". Keep it highly optimized.',
-    expected_output='A raw Python script containing only the optimized code.',
+    description=f'''Write a Python script specifically for this request: "{user_request}". 
+    Remember your rules: NO external images or sounds. Use only basic colored shapes.''',
+    expected_output='A raw Python script containing only the code.',
     agent=developer
 )
 
 task_2 = Task(
-    description='Take the code written by the Senior Python Developer. Review it, add professional docstrings, and write a simple test case at the bottom to prove it works.',
-    expected_output='The final, reviewed Python code with docstrings and a test case.',
+    description='Review the Developer\'s code. Make sure it actually fulfills the user request. Add docstrings, ensure it runs standalone, and output the final file.',
+    expected_output='The final, reviewed Python code.',
     agent=qa_engineer,
-    output_file='agency_output.py' # Saves to a generic file name now!
+    output_file='agency_output.py'
 )
 
 # 4. Form the Crew and Start Work
@@ -56,7 +60,7 @@ crew = Crew(
     verbose=True
 )
 
-print("\n🚀 Kicking off the workflow. The agents are now working on your request!\n")
+print("\n🚀 Kicking off the workflow. The agents are constrained and working on your request!\n")
 result = crew.kickoff()
 
 print("\n================================================")
